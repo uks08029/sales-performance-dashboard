@@ -1,0 +1,8 @@
+Total Sales = SUM ( Superstore[Sales] )
+Total Profit = SUM ( Superstore[Profit] )
+Profit Margin = DIVIDE ( [Total Profit], [Total Sales] )
+Order Count = DISTINCTCOUNT ( Superstore[Order ID] )
+Units Sold = SUM ( Superstore[Quantity] )
+Average Order Value = DIVIDE ( [Total Sales], [Order Count] )
+Average Discount = AVERAGE ( Superstore[Discount] )
+Loss Making Rows = CALCULATE ( COUNTROWS ( Superstore ), Superstore[Profit] < 0 )
