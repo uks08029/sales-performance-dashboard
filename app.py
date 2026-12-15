@@ -4,8 +4,9 @@ from collections import defaultdict
 from datetime import datetime
 import streamlit as st
 import plotly.graph_objects as go
+from src.csv_loader import load_rows as load_project_rows
 
-ROOT=Path(__file__).parent
+ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title="Northstar | Sales Intelligence",page_icon="◈",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
@@ -19,14 +20,16 @@ section[data-testid="stSidebar"]{background:#111a30} section[data-testid="stSide
 
 @st.cache_data
 def load_rows():
-    path=ROOT/'data/processed/superstore_clean.csv'
-    if not path.exists(): path=ROOT/'data/raw/Sample-Superstore.csv'
-    with path.open(encoding='utf-8' if path.parent.name=='processed' else 'latin-1',newline='') as f: rows=list(csv.DictReader(f))
-    for r in rows:
-        r['Sales']=float(r['Sales']); r['Profit']=float(r['Profit']); r['Quantity']=int(float(r['Quantity'])); r['Discount']=float(r['Discount'])
-        date=r['Order Date']; r['_date']=datetime.strptime(date,'%Y-%m-%d' if '-' in date else '%m/%d/%Y'); r['_year']=str(r['_date'].year)
-    return rows
-rows=load_rows()
+    return load_project_rows(ROOT)
+try:
+    rows=load_rows()
+except FileNotFoundError as exc:
+    st.error("The sales dataset is missing. Streamlit Community Cloud can only read files committed to this repository. Check the exact case-sensitive path below, then redeploy.")
+    st.code(str(exc))
+    st.stop()
+except (ValueError, UnicodeError, csv.Error) as exc:
+    st.error(f"The sales dataset could not be read. Check that the CSV is complete and has the expected Superstore columns. Details: {exc}")
+    st.stop()
 pages=["Executive Overview","Sales Analytics","Product Analytics","Regional Analytics","Profit Analytics","Data Quality"]
 st.sidebar.markdown("## ◈ NORTHSTAR"); st.sidebar.caption("SALES INTELLIGENCE · US RETAIL")
 page=st.sidebar.radio("WORKSPACE",pages,label_visibility='visible')
